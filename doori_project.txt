@@ -1,0 +1,12 @@
+doori_project/
+├── app.py                  # Python Flask Backend & Database Logic
+├── doori.db                # SQLite Database (auto-created when you run app.py)
+├── static/
+│   ├── style.css           # Styling for all pages
+│   ├── script.js           # Frontend interactivity
+│   └── uploads/            # Folder where uploaded photos are stored
+└── templates/
+    ├── index.html          # Main Page (Photo Gallery, Opinion Voting, Suggestions, Contact)
+    ├── user_login.html     # User Login & Registration Page
+    ├── admin_login.html    # Admin Login Page
+    └── admin_dashboard.html # Admin Panel (Upload Dataset, View Suggestions & Messages)

@@ -1,0 +1,113 @@
+<!-- File path: C:\Users\PRASANNA KARLE\Desktop\DOORI\templates\index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOORI - Visual Opinion & Item Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">DOORI</div>
+        <ul class="nav-links">
+            <li><a href="#gallery">Explore Photos</a></li>
+            <li><a href="#suggestions">Suggestions</a></li>
+            <li><a href="#contact">Contact Us</a></li>
+            {% if user %}
+                <li><span class="badge">Hi, {{ user }}</span></li>
+                <li><a href="{{ url_for('logout') }}" class="btn-outline">Logout</a></li>
+            {% else %}
+                <li><a href="{{ url_for('user_login') }}" class="btn-primary">User Login</a></li>
+                <li><a href="{{ url_for('admin_login') }}" class="btn-secondary">Admin Login</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <h1>Welcome to <span>DOORI</span></h1>
+        <p>Bridging the distance between visual datasets and human perspectives. View photos, share your opinion, or request an item order.</p>
+    </header>
+
+    <!-- Photo Dataset, Opinion & Order Section -->
+    <section id="gallery" class="container">
+        <h2>Dataset Gallery, Opinions & Orders</h2>
+        <div class="grid">
+            {% for photo in photos %}
+            <div class="card">
+                <img src="{{ url_for('static', filename='uploads/' + photo['filename']) }}" alt="{{ photo['title'] }}">
+                <div class="card-body">
+                    <h3>{{ photo['title'] }}</h3>
+                    <p>{{ photo['description'] }}</p>
+
+                    <!-- Opinion Voting -->
+                    <div class="opinion-box">
+                        <p class="small-label">Select Your Opinion:</p>
+                        <form action="{{ url_for('vote', photo_id=photo['id'], option=1) }}" method="POST" class="inline-form">
+                            <button type="submit" class="vote-btn opt1">{{ photo['opt1_label'] }} ({{ photo['opt1_count'] }})</button>
+                        </form>
+                        <form action="{{ url_for('vote', photo_id=photo['id'], option=2) }}" method="POST" class="inline-form">
+                            <button type="submit" class="vote-btn opt2">{{ photo['opt2_label'] }} ({{ photo['opt2_count'] }})</button>
+                        </form>
+                        <form action="{{ url_for('vote', photo_id=photo['id'], option=3) }}" method="POST" class="inline-form">
+                            <button type="submit" class="vote-btn opt3">{{ photo['opt3_label'] }} ({{ photo['opt3_count'] }})</button>
+                        </form>
+                    </div>
+
+                    <!-- Select Item & Order Request for Admin -->
+                    <div class="order-box">
+                        <p class="small-label">Want to order this item?</p>
+                        <form action="{{ url_for('order_item', photo_id=photo['id']) }}" method="POST" class="order-form">
+                            <input type="text" name="notes" placeholder="Add note for admin (quantity, details)...">
+                            <button type="submit" class="btn-primary">Order This</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p class="empty-msg">No photos in the dataset yet. Admin needs to upload photos.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- User Suggestion Section -->
+    <section id="suggestions" class="container section-alt">
+        <h2>Have a Suggestion?</h2>
+        <p>Suggest new photo categories, dataset ideas, or platform improvements.</p>
+        <form action="{{ url_for('submit_suggestion') }}" method="POST" class="form-box">
+            <textarea name="suggestion" rows="4" placeholder="Write your suggestion here..." required></textarea>
+            <button type="submit" class="btn-primary">Submit Suggestion</button>
+        </form>
+    </section>
+
+    <!-- Contact Us Section -->
+    <section id="contact" class="container">
+        <h2>Contact Us</h2>
+        <form action="{{ url_for('contact_us') }}" method="POST" class="form-box">
+            <input type="text" name="name" placeholder="Your Name" required>
+            <input type="email" name="email" placeholder="Your Email" required>
+            <textarea name="message" rows="4" placeholder="Your Message" required></textarea>
+            <button type="submit" class="btn-primary">Send Message</button>
+        </form>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 DOORI Platform. All Rights Reserved.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
