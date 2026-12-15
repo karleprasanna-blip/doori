@@ -1,6 +1,7 @@
 import os
+import shutil
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, send_from_directory
 from werkzeug.utils import secure_filename
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -15,6 +16,11 @@ DB_PATH = os.path.join(RUNTIME_DIR, 'doori.db')
 
 os.makedirs(RUNTIME_DIR, exist_ok=True)
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+# Copy existing bundled doori.db into writable /tmp on first Vercel cold start
+BUNDLED_DB = os.path.join(BASE_DIR, 'doori.db')
+if IS_VERCEL and os.path.exists(BUNDLED_DB) and not os.path.exists(DB_PATH):
+    shutil.copy2(BUNDLED_DB, DB_PATH)
 
 app = Flask(__name__, template_folder=TEMPLATES_DIR, static_folder=STATIC_DIR)
 app.secret_key = os.environ.get('SECRET_KEY', 'doori_super_secret_key')
@@ -75,6 +81,13 @@ def index():
     photos = conn.execute('SELECT * FROM photos ORDER BY id DESC').fetchall()
     conn.close()
     return render_template('index.html', photos=photos, user=session.get('user'))
+
+
+# Serves uploaded images from UPLOAD_FOLDER (/tmp/doori_uploads on Vercel)
+@app.route('/uploads/<path:filename>')
+@app.route('/static/uploads/<path:filename>')
+def uploaded_file(filename):
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
 
 @app.route('/user_login', methods=['GET', 'POST'])
@@ -230,6 +243,17 @@ def contact_us():
         conn.close()
         flash('Message sent! We will contact you soon.', 'success')
     return redirect(url_for('index'))
+
+
+# Diagnostic catch-all: shows exact path received if a 404 still happens on Vercel
+@app.errorhandler(404)
+def page_not_found(e):
+    return (
+        f"404 Not Found | Path requested: {request.path} | "
+        f"Templates found: {os.path.exists(TEMPLATES_DIR)} | "
+        f"Files in BASE_DIR: {os.listdir(BASE_DIR)}",
+        404
+    )
 
 
 if __name__ == '__main__':
