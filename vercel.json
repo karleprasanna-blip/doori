@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{templates/**,static/**,doori.db}"
+    }
+  },
   "rewrites": [
     { "source": "/(.*)", "destination": "/app.py" }
   ]
