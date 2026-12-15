@@ -1,4 +1,5 @@
 import os
+from app import app
 import shutil
 import sqlite3
 from flask import Flask, render_template, request, redirect, url_for, session, flash, send_from_directory
