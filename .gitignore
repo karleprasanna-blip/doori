@@ -1,1 +1,15 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
 
+# IDE / editor folders
+.idea/
+.ideal/
+.vscode/
+
+# Local runtime database & temporary files
+*.db
+*.sqlite3
