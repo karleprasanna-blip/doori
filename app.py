@@ -3,15 +3,21 @@ import sqlite3
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.utils import secure_filename
 
-TEMPLATES_DIR = r'C:\Users\PRASANNA KARLE\Desktop\DOORI\templates'
-BASE_DIR = r'C:\Users\PRASANNA KARLE\Desktop\DOORI'
-UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
-DB_PATH = os.path.join(BASE_DIR, 'doori.db')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TEMPLATES_DIR = os.path.join(BASE_DIR, 'templates')
+STATIC_DIR = os.path.join(BASE_DIR, 'static')
 
-app = Flask(__name__, template_folder=TEMPLATES_DIR, static_folder=os.path.join(BASE_DIR, 'static'))
-app.secret_key = 'doori_super_secret_key'
+# Vercel's project filesystem is read-only; /tmp is writable during a serverless invocation
+IS_VERCEL = bool(os.environ.get('VERCEL'))
+RUNTIME_DIR = '/tmp/doori_data' if IS_VERCEL else BASE_DIR
+UPLOAD_FOLDER = '/tmp/doori_uploads' if IS_VERCEL else os.path.join(STATIC_DIR, 'uploads')
+DB_PATH = os.path.join(RUNTIME_DIR, 'doori.db')
 
+os.makedirs(RUNTIME_DIR, exist_ok=True)
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+app = Flask(__name__, template_folder=TEMPLATES_DIR, static_folder=STATIC_DIR)
+app.secret_key = os.environ.get('SECRET_KEY', 'doori_super_secret_key')
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 
@@ -227,5 +233,4 @@ def contact_us():
 
 
 if __name__ == '__main__':
-    print("Using templates folder:", TEMPLATES_DIR)
     app.run(debug=True)
